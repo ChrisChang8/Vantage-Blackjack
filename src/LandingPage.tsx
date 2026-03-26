@@ -1169,18 +1169,18 @@ export default function BlackjackTrainer() {
 
             <div className="flex items-center gap-4 sm:gap-8">
               <div className="flex flex-col items-end">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Accuracy</span>
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Acc.</span>
                 <span className="text-sm font-display font-bold">{accuracy}%</span>
               </div>
 
               <div className="flex flex-col items-end">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Win Rate</span>
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">W/R</span>
                 <span className="text-sm font-display font-bold">{winRate}%</span>
               </div>
 
               {/* Hide on mobile */}
               <div className="hidden md:flex flex-col items-end">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Avg Decision</span>
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Avg Time</span>
                 <span className="text-sm font-display font-bold">
                   {analytics.avgDecisionTime > 0 ? (analytics.avgDecisionTime / 1000).toFixed(2) : '0.00'}s
                 </span>
@@ -1374,7 +1374,7 @@ export default function BlackjackTrainer() {
                 <span className="flex gap-1.5">Wins: <span className="text-neutral-400">{stats.wins}</span></span>
                 <span className="flex gap-1.5">Losses: <span className="text-neutral-400">{stats.losses}</span></span>
                 <span className="flex gap-1.5">Pushes: <span className="text-neutral-400">{stats.pushes}</span></span>
-                <span className="flex gap-1.5">Blackjacks: <span className="text-neutral-400">{stats.blackjacks}</span></span>
+                <span className="flex gap-1.5">BJ: <span className="text-neutral-400">{stats.blackjacks}</span></span>
                 <span className="flex gap-1.5">Cards: <span className="text-neutral-400">{shoe.length}</span></span>
               </div>
 
