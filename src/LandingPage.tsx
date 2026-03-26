@@ -1111,7 +1111,7 @@ export default function BlackjackTrainer() {
 
   return (
     <div className="min-h-screen bg-bg text-neutral-200 selection:bg-accent selection:text-black font-sans">
-      <nav className="fixed top-0 left-0 right-0 z-50 py-3 glass">
+      {/* <nav className="fixed top-0 left-0 right-0 z-50 py-3 glass">
         <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Shield className="w-6 h-6 text-accent" />
@@ -1127,51 +1127,74 @@ export default function BlackjackTrainer() {
             </button>
           </div>
         </div>
-      </nav>
-
-      <main className="pt-24 pb-12 px-6 max-w-7xl mx-auto">
-        <div className="glass rounded-xl min-h-[650px] flex flex-col items-center relative overflow-hidden">
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-
-          {/* In-Board HUD */}
-          <div className="w-full border-b border-white/5 bg-white/[0.02] px-6 py-3 flex justify-between items-center z-10">
-            <div className="flex items-center gap-8">
+      </nav> */}
+      <main className="min-h-screen w-full flex items-center justify-center">
+        <div className="glass rounded-xl w-full h-full min-h-screen flex flex-col items-center relative">
+          <div 
+            className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+            style={{ 
+              backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', 
+              backgroundSize: '40px 40px' 
+            }} 
+          />
+         {/* In-Board HUD */}
+          <div className="sticky top-0 w-full border-b border-white/5 bg-white/[0.02] px-4 sm:px-6 py-3 flex justify-between items-center z-20 backdrop-blur-md">            <div className="flex items-center gap-4 sm:gap-8">
               <div className="flex flex-col">
                 <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Bankroll</span>
                 <span className="text-sm font-display font-bold text-accent">${bankroll}</span>
               </div>
+
               <div className="flex flex-col">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Profit/Loss</span>
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Winnings</span>
                 <span className={`text-sm font-display font-bold ${bankroll - initialBankroll >= 0 ? 'text-accent' : 'text-red-500'}`}>
                   {bankroll - initialBankroll >= 0 ? '+' : ''}${bankroll - initialBankroll}
                 </span>
               </div>
+
               <div className="flex flex-col">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Running Count</span>
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Hi-Lo</span>
                 <span className={`text-sm font-mono font-bold ${runningCount > 0 ? 'text-accent' : runningCount < 0 ? 'text-red-500' : 'text-white'}`}>
                   {runningCount > 0 ? `+${runningCount}` : runningCount}
                 </span>
               </div>
-              <div className="flex flex-col">
-                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">True Count</span>
+
+              {/* Hide on mobile */}
+              <div className="hidden md:flex flex-col">
+                <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Hi-Lo True</span>
                 <span className={`text-sm font-mono font-bold ${runningCount > 0 ? 'text-accent' : runningCount < 0 ? 'text-red-500' : 'text-white'}`}>
                   {(runningCount / Math.max(shoe.length / 52, 0.5)).toFixed(1)}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-8">
+            <div className="flex items-center gap-4 sm:gap-8">
               <div className="flex flex-col items-end">
                 <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Accuracy</span>
                 <span className="text-sm font-display font-bold">{accuracy}%</span>
               </div>
+
               <div className="flex flex-col items-end">
                 <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Win Rate</span>
                 <span className="text-sm font-display font-bold">{winRate}%</span>
               </div>
-              <div className="flex flex-col items-end">
+
+              {/* Hide on mobile */}
+              <div className="hidden md:flex flex-col items-end">
                 <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-0.5">Avg Decision</span>
-                <span className="text-sm font-display font-bold">{analytics.avgDecisionTime > 0 ? (analytics.avgDecisionTime / 1000).toFixed(2) : '0.00'}s</span>
+                <span className="text-sm font-display font-bold">
+                  {analytics.avgDecisionTime > 0 ? (analytics.avgDecisionTime / 1000).toFixed(2) : '0.00'}s
+                </span>
+              </div>
+
+              {/* Always visible */}
+              <div className="flex flex-col items-end">
+                <button 
+                  onClick={resetSession}
+                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                  title="Reset Session"
+                >
+                  <RotateCcw className="w-5 h-5" />
+                </button>
               </div>
             </div>
           </div>
@@ -1180,7 +1203,10 @@ export default function BlackjackTrainer() {
             {gameState === 'idle' ? (
               <div className="w-full max-w-md flex flex-col items-center">
                 <Dices className="w-12 h-12 text-accent/20 mb-6" />
-                <h2 className="text-2xl font-display font-bold mb-2">Initialize Session</h2>
+                <div className="flex items-center gap-2">
+                  <Shield className="w-6 h-6 text-accent" />
+                  <span className="font-display font-bold text-xl tracking-tight">VANTAGE <span className="text-neutral-500 font-light">TRAINER</span></span>
+                </div>
                 <p className="text-sm text-neutral-500 mb-8 font-light">
                   Select hands and starting bankroll.
                 </p>
@@ -1237,10 +1263,12 @@ export default function BlackjackTrainer() {
                   <p className="text-xs text-neutral-500 font-light uppercase tracking-widest">Free Play Mode Enabled</p>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-3 w-full mb-10">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3 w-full mb-10">
                   {Array.from({ length: handCount }).map((_, i) => (
-                    <div key={i} className="glass p-4 rounded-sm flex flex-col items-center min-w-[100px]">
-                      <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-3">Hand {i + 1}</span>
+                    <div key={i} className="glass p-3 sm:p-4 rounded-sm flex flex-col items-center w-full sm:min-w-[100px] sm:w-auto">
+                      <span className="text-[9px] text-neutral-500 uppercase tracking-widest font-bold mb-3">
+                        Hand {i + 1}
+                      </span>
                       <div className="relative w-full">
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 text-neutral-500 text-xs font-bold">$</span>
                         <input 
@@ -1270,7 +1298,7 @@ export default function BlackjackTrainer() {
                 )}
 
                 <div className="flex gap-3 w-full max-w-sm">
-                  <button 
+                  {/* <button 
                     onClick={() => {
                       const totalNeeded = lastBets.reduce((a, b) => a + b, 0);
                       if (totalNeeded <= bankroll) {
@@ -1282,7 +1310,7 @@ export default function BlackjackTrainer() {
                     className="flex-1 py-3 glass text-neutral-400 text-sm font-bold rounded-sm hover:bg-white/5 transition-all"
                   >
                     Repeat Last
-                  </button>
+                  </button> */}
                   <button 
                     onClick={confirmBets}
                     className="flex-[2] py-3 bg-accent text-black text-sm font-bold rounded-sm hover:bg-accent/90 transition-all flex items-center justify-center gap-2"
@@ -1338,21 +1366,30 @@ export default function BlackjackTrainer() {
           </div>
 
           {/* Secondary Stats Footer */}
-          <div className="w-full border-t border-white/5 bg-white/[0.01] px-6 py-2 flex justify-between items-center z-10 text-[9px] uppercase tracking-widest font-bold text-neutral-600">
-            <div className="flex gap-6">
-              <span className="flex gap-1.5">Wins: <span className="text-neutral-400">{stats.wins}</span></span>
-              <span className="flex gap-1.5">Losses: <span className="text-neutral-400">{stats.losses}</span></span>
-              <span className="flex gap-1.5">Pushes: <span className="text-neutral-400">{stats.pushes}</span></span>
-              <span className="flex gap-1.5">Blackjacks: <span className="text-neutral-400">{stats.blackjacks}</span></span>
-            </div>
-            <div className="flex gap-6">
-              <span className="flex gap-1.5">Fastest: <span className="text-neutral-400">{analytics.fastest === Infinity ? '0.00' : (analytics.fastest / 1000).toFixed(2)}s</span></span>
-              <span className="flex gap-1.5">Slowest: <span className="text-neutral-400">{analytics.slowest === 0 ? '0.00' : (analytics.slowest / 1000).toFixed(2)}s</span></span>
+          <div className="sticky bottom-0 w-full border-t border-white/5 bg-white/[0.01] px-4 sm:px-6 py-2 z-20 backdrop-blur-md text-[9px] uppercase tracking-widest font-bold text-neutral-600">
+            <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-2">
+              
+              {/* Left: Always visible */}
+              <div className="flex flex-wrap justify-center md:justify-start items-center gap-x-4 gap-y-1 sm:gap-x-6 text-center md:text-left">
+                <span className="flex gap-1.5">Wins: <span className="text-neutral-400">{stats.wins}</span></span>
+                <span className="flex gap-1.5">Losses: <span className="text-neutral-400">{stats.losses}</span></span>
+                <span className="flex gap-1.5">Pushes: <span className="text-neutral-400">{stats.pushes}</span></span>
+                <span className="flex gap-1.5">Blackjacks: <span className="text-neutral-400">{stats.blackjacks}</span></span>
+                <span className="flex gap-1.5">Cards: <span className="text-neutral-400">{shoe.length}</span></span>
+              </div>
+
+              {/* Right: Hide on mobile */}
+              <div className="hidden md:flex gap-6 items-center">
+                <span>Shoe: 6 Decks</span>
+                <span>H17</span>
+                <span>DAS</span>
+                <span>No SR</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex justify-between items-center text-[10px] text-neutral-600 uppercase tracking-[0.2em] font-bold">
+        {/* <div className="mt-8 flex justify-between items-center text-[10px] text-neutral-600 uppercase tracking-[0.2em] font-bold">
           <div className="flex items-center gap-4">
             <span>Shoe: 6 Decks</span>
             <span>Cards Left: {shoe.length}</span>
@@ -1362,7 +1399,7 @@ export default function BlackjackTrainer() {
             <span>DAS</span>
             <span>No Surrender</span>
           </div>
-        </div>
+        </div> */}
       </main>
 
       {/* Info Modal */}
@@ -1387,9 +1424,9 @@ export default function BlackjackTrainer() {
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-8 right-8">
+      <div className="fixed bottom-12 right-6">
         <button 
-          onClick={() => alert("Basic Strategy Guide:\nH = Hit\nS = Stand\nD = Double/Hit\nDS = Double/Stand\nP = Split\n\nRefer to the Tip button during play for exact moves.")}
+          onClick={() => alert("6 Decks | H17 | DAS | No SR\nH = Hit\nS = Stand\nD = Double/Hit\nDS = Double/Stand\nP = Split\nⓘ = Basic strategy charts.")}
           className="w-12 h-12 rounded-full glass flex items-center justify-center text-neutral-400 hover:text-white transition-colors"
         >
           <BarChart3 className="w-6 h-6" />
