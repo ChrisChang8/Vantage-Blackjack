@@ -500,14 +500,14 @@ const HandUI = forwardRef<HTMLDivElement, {
             <button 
               onClick={() => onAction('H')} 
               disabled={!canAction.H}
-              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-black transition-all disabled:opacity-30"
+              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-accent transition-all disabled:opacity-30"
             >
               H
             </button>
             <button 
               onClick={() => onAction('S')} 
               disabled={!canAction.S}
-              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-black transition-all disabled:opacity-30"
+              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-accent transition-all disabled:opacity-30"
             >
               S
             </button>
@@ -518,14 +518,14 @@ const HandUI = forwardRef<HTMLDivElement, {
             <button 
               onClick={() => onAction('D')} 
               disabled={!canAction.D}
-              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-black transition-all disabled:opacity-30"
+              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-accent transition-all disabled:opacity-30"
             >
               D
             </button>
             <button 
               onClick={() => onAction('P')} 
               disabled={!canAction.P}
-              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-black transition-all disabled:opacity-30"
+              className="w-10 h-10 rounded-full glass flex items-center justify-center text-xs font-bold hover:bg-white hover:text-accent transition-all disabled:opacity-30"
             >
               P
             </button>
@@ -815,6 +815,8 @@ export default function BlackjackTrainer() {
   const [infoHand, setInfoHand] = useState<Hand | null>(null);
   const [showSummary, setShowSummary] = useState(false);
   const [hasDismissedSummary, setHasDismissedSummary] = useState(false);
+  const [isActionLocked, setIsActionLocked] = useState(false);
+  const actionLockRef = useRef(false);
   const handRefs = useRef<(HTMLDivElement | null)[]>([]);
   
   // --- Bankroll & Betting State ---
@@ -884,6 +886,8 @@ export default function BlackjackTrainer() {
   };
 
   const startRound = () => {
+    actionLockRef.current = false;
+    setIsActionLocked(false);
     handRefs.current = [];
     setGameState('betting');
     setDealerHand([]);
@@ -1121,9 +1125,29 @@ export default function BlackjackTrainer() {
   }, [shoe, dealerHand, settleRound, revealDealer]);
 
   const handleAction = (action: 'H' | 'S' | 'D' | 'P') => {
+    if (actionLockRef.current) return;
+
     const currentHand = playerHands[activeHandIndex];
     if (!currentHand) return;
     const dealerUpcard = dealerHand[0];
+    if (!dealerUpcard || gameState !== 'playing' || currentHand.status !== 'active') return;
+
+    const handValue = calculateHandValue(currentHand.cards);
+    const isLegalAction =
+      action === 'H'
+        ? handValue < 21
+        : action === 'S'
+        ? true
+        : action === 'D'
+        ? currentHand.cards.length === 2 && bankroll >= currentHand.bet
+        : currentHand.cards.length === 2 &&
+          currentHand.cards[0].rank === currentHand.cards[1].rank &&
+          bankroll >= currentHand.bet;
+
+    if (!isLegalAction) return;
+
+    actionLockRef.current = true;
+    setIsActionLocked(true);
     
     // Timing logic
     const now = Date.now();
@@ -1242,6 +1266,11 @@ export default function BlackjackTrainer() {
       setPlayerHands(nextHands);
       // Stay on activeHandIndex to play the first split hand
     }
+
+    setTimeout(() => {
+      actionLockRef.current = false;
+      setIsActionLocked(false);
+    }, 0);
   };
 
   const moveToNextHand = (hands: Hand[], updatedCurrent: Hand, currentShoe: Card[]) => {
@@ -1294,6 +1323,8 @@ export default function BlackjackTrainer() {
     setDealerHand([]);
     setPlayerHands([]);
     setActiveHandIndex(0);
+    actionLockRef.current = false;
+    setIsActionLocked(false);
     setInfoHand(null);
     setShowSummary(false);
     setHasDismissedSummary(false);
@@ -1551,18 +1582,8 @@ export default function BlackjackTrainer() {
               <div className="w-full h-full flex flex-col items-center justify-between py-4">
                 <div ref={dealerRef} className="w-full flex flex-col items-center scroll-mt-20">
                   <HandUI hand={dealerHand} isDealer />
-                  {gameState === 'settled' && !showSummary && hasDismissedSummary && (
-                    <motion.button
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      onClick={startRound}
-                      className="mt-4 mb-8 px-10 py-3 bg-accent text-black font-bold rounded-sm hover:bg-accent/90 transition-all flex items-center gap-2 shadow-lg shadow-accent/20 z-10"
-                    >
-                      Play Again <RotateCcw className="w-4 h-4" />
-                    </motion.button>
-                  )}
                 </div>
-
+            
                 <div className={`w-full ${playerHands.length === 1 ? 'flex justify-center' : 'grid grid-cols-2'} sm:flex sm:flex-wrap justify-center gap-2 sm:gap-6 md:gap-10 px-2`}>
                   {playerHands.map((hand, idx) => (
                     <HandUI 
@@ -1572,15 +1593,26 @@ export default function BlackjackTrainer() {
                       isActive={gameState === 'playing' && activeHandIndex === idx}
                       onAction={handleAction}
                       canAction={{
-                        H: calculateHandValue(hand.cards) < 21,
-                        S: true,
-                        D: hand.cards.length === 2 && bankroll >= hand.bet,
-                        P: hand.cards.length === 2 && hand.cards[0].rank === hand.cards[1].rank && bankroll >= hand.bet
+                        H: !isActionLocked && calculateHandValue(hand.cards) < 21,
+                        S: !isActionLocked,
+                        D: !isActionLocked && hand.cards.length === 2 && bankroll >= hand.bet,
+                        P: !isActionLocked && hand.cards.length === 2 && hand.cards[0].rank === hand.cards[1].rank && bankroll >= hand.bet
                       }}
                       onShowInfo={() => setInfoHand(hand)}
                     />
                   ))}
                 </div>
+
+                {gameState === 'settled' && !showSummary && hasDismissedSummary && (
+                  <motion.button
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    onClick={startRound}
+                    className="mt-4 mb-8 px-10 py-3 bg-accent text-black font-bold rounded-sm hover:bg-accent/90 transition-all flex items-center gap-2 shadow-lg shadow-accent/20 z-10"
+                  >
+                    Play Again <RotateCcw className="w-4 h-4" />
+                  </motion.button>
+                )}
 
                 <div className="w-full flex justify-center min-h-[12rem] items-center">
                   <AnimatePresence>
